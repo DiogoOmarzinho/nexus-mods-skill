@@ -1,9 +1,9 @@
 {
   "name": "nexus-mods",
-  "version": "1.0.2",
-  "description": "Search Nexus Mods for any game and download mods the official way (Nexus API + your own key, nxm:// handler for free accounts). No scraping, no browser automation.",
+  "version": "1.1.0",
+  "description": "Look up mods on Nexus Mods for any game: search, requirements, versions and files. Uses the public API, with no account or key.",
   "author": { "name": "DiogoOmarzinho" },
   "homepage": "https://github.com/DiogoOmarzinho/nexus-mods-skill",
   "license": "MIT",
-  "keywords": ["nexus-mods", "nexusmods", "mods", "modding", "nxm", "skill"]
+  "keywords": ["nexus-mods", "nexusmods", "mods", "modding", "skill"]
 }

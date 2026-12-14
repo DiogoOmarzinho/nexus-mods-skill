@@ -1,31 +1,16 @@
-# Nexus Mods — a Claude skill
+# Nexus Mods skill for Claude Code
 
-A [Claude Code](https://claude.com/claude-code) skill that lets Claude **search Nexus Mods for any game and download mods the official way**: through the Nexus API with your own API key, the same way Vortex and Mod Organizer do. No page scraping, no browser automation, no captchas.
+[![Tests](https://github.com/DiogoOmarzinho/nexus-mods-skill/actions/workflows/tests.yml/badge.svg)](https://github.com/DiogoOmarzinho/nexus-mods-skill/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Ask things like:
+Lets [Claude Code](https://claude.com/claude-code) look up mods on [Nexus Mods](https://www.nexusmods.com) for any game. It uses Nexus's public GraphQL API, so there is no account, no API key and no page scraping.
 
-- *"find me the most endorsed UI mods for Skyrim SE updated this year"*
-- *"what does mod 4720 need to work?"*
-- *"is there a newer version of the mods I have installed?"*
-- *"download the main file of this mod"* (paste a Nexus link)
-- *"which mod is this zip from?"*
+You can ask things like:
 
-## What it does
-
-| | No account needed | Needs your API key |
-|---|---|---|
-| Find a game's Nexus name | ✅ | |
-| Search mods by name, category, author or update date; sort by endorsements, downloads or date; adult content hidden unless asked | ✅ | |
-| Mod details: version, author, dates, **requirements** (other mods, tools, DLC), files with sizes | ✅ | |
-| Download files | | ✅ |
-| Identify a local archive by MD5 | | ✅ |
-| Check which mods were updated recently | | ✅ |
-
-**How downloads work:**
-- **Premium members** can download directly by mod and file id.
-- **Free members** click the site's "Mod manager download" button, as Nexus requires. The skill can register itself as the `nxm://` link handler on Windows, so the file then downloads automatically. The values changed by registration are backed up with their original types; restoration refuses to overwrite an association changed by another app. Legacy backups need manual recovery.
-
-It's a single Python script using only the standard library. No pip install.
+- *"find the most endorsed UI mods for Skyrim SE updated this year"*
+- *"what does this mod need to work?"* (paste the Nexus link)
+- *"my game was patched on Tuesday, which of these mods were updated since?"*
+- *"which file should I download, and how big is it?"*
 
 ## Install
 
@@ -38,39 +23,52 @@ In Claude Code:
 
 Or copy `plugins/nexus-mods/skills/nexus-mods` into `~/.claude/skills/`.
 
-Requires Python 3.8+.
+It needs Python 3.8 or newer and nothing else: one script, standard library only.
 
-### Your API key (authenticated commands; testing/personal use only)
+## What it can look up
 
-This is an unregistered testing prototype. Personal API keys are for development testing with a select group of testers or personal use only. They are not a substitute for registered application keys in a public-facing release. Support has not approved registration or confirmed the authentication approach for this build. See [evaluation instructions](EVALUATION.md).
+| Command | What you get |
+|---|---|
+| `games` | The name Nexus uses for a game (`baldur` → `baldursgate3`) |
+| `search` | Mods by name, category, author or update date, sorted by endorsements, downloads or date |
+| `mod` | Version, author, dates, current files, and **requirements**: other mods, outside tools and DLC |
+| `files` | Files with version, size, date and a direct link to each one's page |
 
-1. Open https://www.nexusmods.com/settings/api-keys and copy the **Personal API Key** at the bottom of the page.
-2. Save it yourself. Don't paste it into the chat. Use either:
-   - an environment variable: `setx NEXUS_API_KEY "your-key"` (Windows) or `export NEXUS_API_KEY=...` (Linux/macOS), or
-   - a file named `apikey` in `%APPDATA%\nexus-mods\` (Windows) or `~/.config/nexus-mods/` (Linux/macOS).
-3. Ask Claude to run `whoami` to check it.
+Adult mods stay hidden unless you ask for them. Add `--json` to any command for machine-readable output.
 
-## Safety and etiquette
-
-- Claude asks before every download and shows the file name, page and size.
-- Your key is read from your own environment or file and never printed. Claude is told never to ask for it in chat.
-- Read and download only: no endorsing, commenting or tracking on your account.
-- Reads API quota headers and stops on HTTP 429 without automatic retries. Preventive blocking lasts only within one process; separate CLI runs and other clients are not coordinated. See [limitations](EVALUATION.md).
-- Mod authors live on downloads and endorsements. If you like a mod, endorse it on Nexus.
-
-## Using the script directly
+The script also works without Claude:
 
 ```
-python plugins/nexus-mods/skills/nexus-mods/scripts/nexus.py --help
-python .../nexus.py search skyrimspecialedition --category "User Interface" --count 10
-python .../nexus.py mod baldursgate3 141
-python .../nexus.py download --nxm "nxm://..."
+$ cd plugins/nexus-mods/skills/nexus-mods/scripts
+$ python nexus.py mod https://www.nexusmods.com/skyrimspecialedition/mods/12604
+
+SkyUI  v6.12  [User Interface]
+https://www.nexusmods.com/skyrimspecialedition/mods/12604
+by SkyUI Team (uploaded by schlangster) | 511519 endorsements | 26937871 downloads | created 2017-10-01 | updated 2026-12-06 | status published
+
+Summary: Elegant, PC-friendly interface mod with many advanced features. Upgraded with full support for all modern game versions.
+
+Requirements:
+  - Skyrim Script Extender (SKSE64) (Nexus mod 30379)
+...
 ```
 
-This is an unofficial community project, not affiliated with Nexus Mods or Anthropic. It uses Nexus's public APIs as documented for mod managers.
+## What it doesn't do
 
-See [evaluation instructions](EVALUATION.md) and the [security review](SECURITY_REVIEW.md) for test evidence and remaining limits.
+- **Download mods.** You get the link and download from the mod page. Version 1.0 could download with a personal API key, but Nexus only allows those keys for testing and personal use, so 1.1 removed it. Downloads may come back if Nexus registers this project as an application.
+- **Touch your account.** It can't endorse, comment or track.
+- **Bulk collection.** It answers one question at a time, and stops when the API says the limit was reached.
+
+Upgrading from 1.0 and used `register-nxm`? Run `unregister-nxm` with the old version first. See the [changelog](CHANGELOG.md).
+
+## Data and AI
+
+Whatever Claude looks up becomes part of your conversation and is handled under your own Claude account settings. The [Nexus Mods terms](https://help.nexusmods.com/article/18-terms-of-service) don't allow their data to be used for scraping or for training AI models. If your Claude plan has a setting that lets chats be used for training, turn it off before using this skill.
+
+## Contributing
+
+Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) is short.
 
 ## License
 
-MIT
+[MIT](LICENSE). This is an unofficial community project, not affiliated with or endorsed by Nexus Mods or Anthropic.

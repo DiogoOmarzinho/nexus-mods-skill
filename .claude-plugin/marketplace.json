@@ -1,11 +1,12 @@
 {
   "name": "nexus-mods-skill",
   "owner": { "name": "DiogoOmarzinho" },
+  "description": "Nexus Mods lookup for Claude Code.",
   "plugins": [
     {
       "name": "nexus-mods",
       "source": "./plugins/nexus-mods",
-      "description": "Search Nexus Mods for any game and download mods the official way, through the Nexus API with your own key."
+      "description": "Look up mods on Nexus Mods for any game: search, requirements, versions and files. Uses the public API, with no account or key."
     }
   ]
 }
